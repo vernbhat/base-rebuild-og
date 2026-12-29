@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>base build — CoC Layout &amp; Heatmap Editor</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <button type="button" class="logo logo-btn" id="btnGoHome" title="Back to Home">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L21 7.75V16.25L12 21.5L3 16.25V7.75L12 2.5Z" stroke="#eef2ff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 6.8L17 9.75L12 12.7L7 9.75L12 6.8Z" fill="#f59e0b"/>
+            <path d="M7 11.75L11.2 14.2V18.3L7 15.85V11.75Z" fill="#eef2ff" fill-opacity="0.88"/>
+            <path d="M17 11.75L12.8 14.2V18.3L17 15.85V11.75Z" fill="#94a3b8"/>
+          </svg>
+        </span>
+        <span>base build</span>
+      </button>
+      <div class="base-meta">
+        <input id="baseNameInput" class="base-name-input" value="+204" aria-label="Base name" />
+        <div id="baseSub" class="base-sub">Town Hall 19 · 500 items</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnImportImage" title="Scan a base screenshot (click, drop, or paste)">From Screenshot</button>
+      <button class="btn" id="btnLoad">Load</button>
+      <button class="btn" id="btnSave">Save</button>
+      <button class="btn" id="btnNew">＋ New</button>
+      <button class="btn" id="btnExport">⇧ Export / JSON</button>
+      <button class="btn btn-primary" id="btnBuildPhone" title="Send layout.json to connected phone and build via cocbot.py">Build on Phone</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-wrap" id="canvasWrap">
+      <canvas id="gridCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="pill">Tile <strong id="hudTile">—</strong></div>
+        <div class="pill">Tool <strong id="hudTool">Select</strong></div>
+        <div class="pill" id="hudSymPill" style="display:none">Symmetry <strong id="hudSym">Off</strong></div>
+        <div class="pill" id="hudSelPill" style="display:none">Selected <strong id="hudSel">0</strong></div>
+        <div class="pill" id="hudUnderlayBar" style="display:none;align-items:center;gap:6px">
+          <span>Underlay</span>
+          <input type="range" id="underlayOpacity" min="10" max="90" value="42" style="width:68px" />
+          <button class="hm-chip" id="btnClearUnderlay" style="padding:1px 6px;font-size:10px">✕</button>
+        </div>
+      </div>
+
+      <div class="spell-bar" id="spellBar">
+        <span style="color:var(--muted);font-weight:600">Spell Value:</span>
+        <button class="hm-chip active" data-spell="zap">Zap (3.5t)</button>
+        <button class="hm-chip" data-spell="quake">Quake (4.7t)</button>
+        <button class="hm-chip" data-spell="fireball">Fireball (6t)</button>
+        <button class="hm-chip" data-spell="freeze">Freeze (3.5t)</button>
+        <button class="hm-chip" id="btnCloseSpell">✕</button>
+      </div>
+
+      <div class="inspector" id="inspector"></div>
+      <div class="hover-tip" id="hoverTip"></div>
+
+      <div class="sel-card" id="selCard" aria-live="polite"></div>
+
+      <div class="heatmap-panel" id="heatmapPanel">
+        <div class="hm-header">
+          <div class="hm-title">🔥 Coverage Heatmaps</div>
+          <button class="hm-chip" id="btnCloseHeatmap">✕</button>
+        </div>
+        <div class="hm-modes" id="hmModes">
+          <button class="hm-chip active" data-hm="off">Off</button>
+          <button class="hm-chip" data-hm="dps">Total DPS</button>
+          <button class="hm-chip" data-hm="air">Air + Sweeper</button>
+          <button class="hm-chip" data-hm="ground">Ground DPS</button>
+          <button class="hm-chip" data-hm="splash">Splash / AoE</button>
+          <button class="hm-chip" data-hm="killzone">Kill Zone</button>
+          <button class="hm-chip" data-hm="weak">Weak / Entry</button>
+          <button class="hm-chip" data-hm="overlap">Overlap</button>
+          <button class="hm-chip" data-hm="traps">Trap Synergy</button>
+        </div>
+        <div class="hm-legend-bar" id="hmLegendBar"></div>
+        <div class="hm-legend-labels">
+          <span id="hmMin">0</span>
+          <span id="hmMid">Medium</span>
+          <span id="hmMax">Max</span>
+        </div>
+        <div class="hm-row">
+          <label>Opacity <span id="hmOpacityVal">62%</span></label>
+          <input type="range" id="hmOpacity" min="15" max="95" value="62" />
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="hmIncludeTraps" /> Include hidden traps
+          </label>
+        </div>
+        <div id="hmMetaNote" style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.3"></div>
+        <div class="hm-stats">
+          <div class="hm-stat"><div class="val" id="stCov">—</div><div class="lbl">Grid Covered</div></div>
+          <div class="hm-stat"><div class="val" id="stAvg">—</div><div class="lbl">Avg DPS</div></div>
+          <div class="hm-stat"><div class="val" id="stPeak">—</div><div class="lbl">Peak DPS</div></div>
+          <div class="hm-stat"><div class="val" id="stBlind">—</div><div class="lbl">Blind Tiles</div></div>
+        </div>
+      </div>
+
+      <div class="ai-traps-panel" id="aiTrapsPanel">
+        <div class="hm-header" style="margin-bottom:6px">
+          <div class="hm-title">✦ AI Trap Placement</div>
+          <button class="hm-chip" id="btnCloseAiTraps">✕</button>
+        </div>
+        <div style="margin-bottom:7px">
+          <select id="aiTrapPreset" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border-bright);border-radius:7px;padding:6px 8px;font-size:11.5px;font-weight:700;cursor:pointer">
+            <option value="bait">Bait (Legend Meta)</option>
+            <option value="dps">Anti-RC Charge</option>
+            <option value="tome">Anti-Eternal Tome</option>
+            <option value="normal">Anti-LavaLoon</option>
+            <option value="root">Anti-Root Rider</option>
+            <option value="dragons">Anti-Dragon Spam</option>
+            <option value="hog">Anti-Super Hog</option>
+            <option value="blimp">Anti-Blimp / SArch</option>
+            <option value="yeti">Anti-Yeti / Smash</option>
+            <option value="qc">Anti-Queen Charge</option>
+            <option value="zap">Anti-Zap / Quake</option>
+            <option value="quad">Balanced 4-Quadrant</option>
+          </select>
+        </div>
+        <div id="aiIdeaBanner" class="ai-idea-banner"></div>
+        <div id="aiTrapsSummary" style="font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:7px"></div>
+        <div id="aiTrapsGrid" class="ai-traps-grid"></div>
+        <div style="display:flex;gap:5px;margin-top:8px">
+          <button class="btn" id="btnRerollGround" style="flex:1;justify-content:center;font-size:11px;padding:5px 6px" title="Cycle ground trap idea">↻ Ground</button>
+          <button class="btn" id="btnRerollAir" style="flex:1;justify-content:center;font-size:11px;padding:5px 6px" title="Cycle air trap idea">↻ Air</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn btn-primary" id="btnApplyAiTraps" style="flex:1;justify-content:center">Apply All Traps</button>
+        </div>
+      </div>
+
+      <div class="ai-traps-panel" id="aiTeslasPanel">
+        <div class="hm-header" style="margin-bottom:6px">
+          <div class="hm-title">ϟ Hidden Tesla Strategies</div>
+          <button class="hm-chip" id="btnCloseAiTeslas">✕</button>
+        </div>
+        <div style="margin-bottom:7px">
+          <select id="aiTeslaPreset" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border-bright);border-radius:7px;padding:6px 8px;font-size:11.5px;font-weight:700;cursor:pointer">
+            <option value="fireball">Anti-Fireball Bait</option>
+            <option value="reroute">Edge Re-Route</option>
+            <option value="farm">Tesla Farm (TH Core)</option>
+            <option value="flankfarm">Tesla Farm (Flank Surprise)</option>
+            <option value="split">Split (3 Farm + 2 Bait)</option>
+            <option value="flinger">Flame Flinger Trap</option>
+            <option value="blimp">Blimp Intercept</option>
+            <option value="funnel">Funnel / Wall-Gap Trap</option>
+          </select>
+        </div>
+        <div id="aiTeslaBanner" class="ai-idea-banner"></div>
+        <div id="aiTeslaSummary" style="font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:7px"></div>
+        <div id="aiTeslaTips" style="font-size:10.5px;color:#94a3b8;line-height:1.4;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:7px;padding:6px 8px;margin-bottom:8px"></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn" id="btnRerollTeslas" style="justify-content:center;font-size:11px;padding:5px 8px">↻ Variant</button>
+          <button class="btn btn-primary" id="btnApplyAiTeslas" style="flex:1;justify-content:center">Apply Teslas</button>
+        </div>
+      </div>
+
+      <div class="zoom-stack">
+        <button class="fab-mini" id="btnZoomIn" title="Zoom In (+)">+</button>
+        <button class="fab-mini" id="btnZoomOut" title="Zoom Out (−)">−</button>
+        <button class="fab-mini" id="btnFullscreen" title="Toggle Fullscreen">⛶</button>
+      </div>
+
+      <nav class="toolbar" aria-label="Editor tools">
+        <button class="tb-btn" id="btnUndo" title="Undo (Cmd+Z)"><span class="ico">↶</span><span class="lbl">Undo</span></button>
+        <button class="tb-btn" id="btnRedo" title="Redo (Cmd+Shift+Z)"><span class="ico">↷</span><span class="lbl">Redo</span></button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" data-tool="erase" title="Erase (E)"><span class="ico">⌫</span><span class="lbl">Erase</span><span class="key">E</span></button>
+        <button class="tb-btn active" data-tool="select" title="Select / Move (V)"><span class="ico">⬈</span><span class="lbl">Select</span><span class="key">V</span></button>
+        <button class="tb-btn" data-tool="wall" title="Paint Walls (W)"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 4v5.3M12 9.3v5.4M6 9.3v5.4M18 9.3v5.4M9 14.7V20M15 14.7V20"/></svg></span><span class="lbl">Wall</span><span class="key">W</span></button>
+        <button class="tb-btn" id="btnDeselect" title="Deselect &amp; Reset Tool (Esc)"><span class="ico">✕</span><span class="lbl">Clear</span><span class="key">Esc</span></button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" id="btnWallsOnly" title="View Only Walls (Q)"><span class="ico">◩</span><span class="lbl">Walls</span><span class="key">Q</span></button>
+        <button class="tb-btn" id="btnTrapsOnly" title="View Only Traps (X)"><span class="ico">💣</span><span class="lbl">Traps</span><span class="key">X</span></button>
+        <button class="tb-btn" id="btnDeploy" title="Show Deployable Boundary &amp; Holes (D)"><span class="ico">⬚</span><span class="lbl">Holes</span><span class="key">D</span></button>
+        <button class="tb-btn" id="btnRange" title="Show Ranges (G)"><span class="ico">◎</span><span class="lbl">Ranges</span><span class="key">G</span></button>
+        <button class="tb-btn active" id="btnGrid" title="Grid Lines (O)"><span class="ico">#</span><span class="lbl">Grid</span><span class="key">O</span></button>
+        <button class="tb-btn" id="btnScout" title="Scout View — hide traps & teslas (S)"><span class="ico">👁</span><span class="lbl">Scout</span><span class="key">S</span></button>
+        <button class="tb-btn" id="btnSym" title="Cycle Symmetry &amp; Arrow Alignment Lines (Shift+S)"><span class="ico">◫</span><span class="lbl">Sym</span><span class="key">⇧S</span></button>
+        <button class="tb-btn" id="btnHeatmap" title="Heatmaps (H)"><span class="ico">🔥</span><span class="lbl">Heatmap</span><span class="key">H</span></button>
+        <button class="tb-btn" id="btnAutoTraps" title="AI Trap Placement Helper (T)"><span class="ico">✦</span><span class="lbl">AI Traps</span><span class="key">T</span></button>
+        <button class="tb-btn" id="btnAutoTeslas" title="Hidden Tesla Strategy Helper (Shift+T)"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span class="lbl">Teslas</span><span class="key">⇧T</span></button>
+        <button class="tb-btn" id="btnSpell" title="Spell Value Checker (P)"><span class="ico">⚡</span><span class="lbl">Value</span><span class="key">P</span></button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" id="btnLock" title="Lock Buildings (L)"><span class="ico">🔒</span><span class="lbl">Lock</span><span class="key">L</span></button>
+        <button class="tb-btn active" id="btnSprites" title="Toggle Real Building Sprites (Shift+I)"><span class="ico">🖼</span><span class="lbl">Sprites</span><span class="key">⇧I</span></button>
+        <button class="tb-btn" id="btnRotate" title="Rotate Base 90° (Shift+R)"><span class="ico">↻</span><span class="lbl">Rotate</span><span class="key">⇧R</span></button>
+        <button class="tb-btn" id="btnFlip" title="Mirror Horizontally (Shift+F)"><span class="ico">⇄</span><span class="lbl">Flip</span><span class="key">⇧F</span></button>
+        <button class="tb-btn" id="btnResetView" title="Fit Camera (F)"><span class="ico">⌖</span><span class="lbl">Fit</span><span class="key">F</span></button>
+        <button class="tb-btn" id="btnKeys" title="Keyboard Shortcuts (?)"><span class="ico">⌨</span></button>
+      </nav>
+    </section>
+
+    <aside class="sidebar">
+      <div class="th-selector">
+        <button class="th-arrow" id="thPrev">‹</button>
+        <div class="th-pill">
+          <span class="th-swatch">TH</span>
+          <span id="thLabel">Town Hall 19</span>
+        </div>
+        <button class="th-arrow" id="thNext">›</button>
+      </div>
+
+      <div class="wall-row" id="wallRow">
+        <div class="wall-row-left">
+          <span class="bldg-icon" id="wallIconWrap" style="background:var(--bg);color:#e2e8f0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 4v5.3M12 9.3v5.4M6 9.3v5.4M18 9.3v5.4M9 14.7V20M15 14.7V20"/></svg>
+          </span>
+          <span>Wall</span>
+        </div>
+        <span class="wall-count" id="wallCount">350/350</span>
+      </div>
+
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" placeholder="Search buildings…" />
+      </div>
+
+      <div class="palette-scroll" id="paletteList"></div>
+
+      <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:6px">
+        <div id="selLevelBar" style="display:none;flex-direction:column;gap:6px;background:var(--panel-2);border:1px solid var(--border-bright);border-radius:9px;padding:8px;font-size:11.5px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span id="selLevelName" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            <select id="selLevelSelect" style="background:var(--bg);color:var(--text);border:1px solid var(--border-bright);border-radius:6px;padding:2px 6px;font-size:11.5px"></select>
+          </div>
+          <div id="selModeRow" style="display:none;gap:4px;flex-wrap:wrap"></div>
+          <div id="selRotateRow" style="display:none;align-items:center;justify-content:space-between;gap:6px">
+            <span id="selAngleLabel" style="color:var(--muted)">Facing 0°</span>
+            <button class="hm-chip" id="btnRotateItem" style="padding:3px 9px">↻ Rotate 45° (R)</button>
+          </div>
+        </div>
+        <button class="btn" id="btnTogglePlaced">Show placed buildings too</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Load / Saved Bases Modal -->
+  <div class="modal-backdrop" id="modalLoad">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Load Base or Import JSON</span>
+        <button class="hm-chip" data-close="modalLoad">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-label" style="margin-top:0">Load from Goofy Goblins Link</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="goofyUrlInput" class="search-input" style="flex:1;margin:0" placeholder="https://goofygoblins.gg/base/e0XFnQvRv0" />
+          <button class="btn btn-primary" id="btnLoadGoofy">Load Link</button>
+        </div>
+        <div id="goofyUrlStatus" style="font-size:11.5px;color:var(--muted);min-height:14px"></div>
+        <div class="section-label">Saved in Browser</div>
+        <div class="saved-list" id="savedList"></div>
+        <div class="section-label">Import Goofy Goblins / layout.json</div>
+        <textarea id="importText" placeholder='Paste JSON from goofygoblins.gg API or cocbot layout.json…'></textarea>
+        <div class="modal-row">
+          <button class="btn btn-primary" id="btnDoImport">Import JSON</button>
+          <button class="btn" id="btnLoadModalScreenshot">📷 From Screenshot</button>
+          <button class="btn" id="btnLoadSample">Reload Sample (+204)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-backdrop" id="modalExport">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Export Layout JSON</span>
+        <button class="hm-chip" data-close="modalExport">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--muted);font-size:12px">
+          Compatible directly with <code>cocbot.py</code> (<code>layout.json</code>) so you can edit a base visually here and rebuild it on your phone.
+        </div>
+        <textarea id="exportText" readonly></textarea>
+        <div class="modal-row">
+          <button class="btn btn-primary" id="btnCopyExport">Copy JSON</button>
+          <button class="btn" id="btnDownloadExport">Download layout.json</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Image / Screenshot Scanner Modal -->
+  <div class="modal-backdrop" id="modalScreenshot">
+    <div class="modal" style="max-width:780px">
+      <div class="modal-head">
+        <span>📷 IMPORT SCREENSHOT</span>
+        <button class="hm-chip" data-close="modalScreenshot">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--muted);font-size:12px">
+          Drop, pick, or paste a base screenshot. We detect the grid, buildings, and walls automatically — then click <strong>Replace Base on Board</strong>.
+        </div>
+        <input type="file" id="ssFileInput" accept="image/*" style="display:none" />
+        <div id="ssDropZone" class="ss-dropzone">
+          Click to choose an image, drop one here, or paste from clipboard (⌘V)
+        </div>
+        <div id="ssEditorWrap" style="display:none">
+          <div style="display:flex;justify-content:center;background:#0b101d;border:1px solid var(--border);border-radius:10px;padding:8px">
+            <canvas id="ssCanvas" style="max-width:100%;border-radius:6px;cursor:default"></canvas>
+          </div>
+          <div id="ssStatus" style="font-size:12px;color:var(--text);margin-top:8px;font-weight:600"></div>
+          <div id="ssSummary" class="ss-summary"></div>
+          <div id="ssAdvancedWrap" style="display:none;margin-top:10px;padding:10px;background:rgba(15,20,34,0.65);border:1px solid var(--border);border-radius:9px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">
+              Drag the cyan corners onto the inner 44×44 village edges if needed, then click <strong>Re-scan</strong>.
+            </div>
+            <div class="modal-row" style="align-items:center;flex-wrap:wrap;gap:10px;margin-top:0">
+              <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px">
+                Sensitivity <strong id="ssSensVal">55%</strong>
+                <input type="range" id="ssSensitivity" min="20" max="90" value="55" style="width:100px" />
+              </label>
+              <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="ssLock43" checked /> Lock 4:3
+              </label>
+              <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="ssIncludeWalls" checked /> Detect walls
+              </label>
+              <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="ssKeepUnderlay" checked /> Keep screenshot behind grid
+              </label>
+            </div>
+            <div class="modal-row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+              <button class="btn" id="btnSsAutoAlign" title="Auto-detect 44×44 diamond & reconstruct cropped corners">✨ Auto-Align</button>
+              <button class="btn" id="btnSsFromLR" title="Compute exact Top & Bottom from Left & Right corners">T/B from L+R</button>
+              <button class="btn" id="btnSsFromTB" title="Compute exact Left & Right from Top & Bottom corners">L/R from T+B</button>
+              <button class="btn" id="btnSsResetCorners">Reset</button>
+              <button class="btn" id="btnSsUnderlay">Underlay Only</button>
+              <button class="btn" id="btnSsScan">🔍 Re-scan</button>
+            </div>
+          </div>
+          <div class="modal-row" style="margin-top:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn" id="btnSsChangeImg">Change Image</button>
+              <button class="btn" id="btnSsToggleAdjust">Adjust Corners</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn" data-close="modalScreenshot">Cancel</button>
+              <button class="btn btn-primary" id="btnSsApply" disabled>Replace Base on Board</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Confirmation Dialog -->
+  <div class="modal-backdrop" id="modalUnsaved">
+    <div class="modal" style="max-width:440px">
+      <div class="modal-head">
+        <span>Unsaved changes</span>
+        <button class="hm-chip" data-close="modalUnsaved">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="unsavedMsg" style="color:var(--muted);font-size:13px;line-height:1.45"></div>
+        <div class="modal-row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+          <button class="btn" id="btnUnsavedCancel">Cancel</button>
+          <button class="btn btn-danger" id="btnUnsavedDiscard">Discard</button>
+          <button class="btn btn-primary" id="btnUnsavedSave">Save &amp; Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="modalKeys">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Keyboard Shortcuts</span>
+        <button class="hm-chip" data-close="modalKeys">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="kbd-grid">
+          <div class="kbd-row"><span>Select / Move</span><kbd>V</kbd></div>
+          <div class="kbd-row"><span>Erase</span><kbd>E</kbd></div>
+          <div class="kbd-row"><span>Paint Walls</span><kbd>W</kbd></div>
+          <div class="kbd-row"><span>Walls Only View</span><kbd>Q</kbd></div>
+          <div class="kbd-row"><span>Traps Only View</span><kbd>X</kbd></div>
+          <div class="kbd-row"><span>Deploy Holes</span><kbd>D</kbd></div>
+          <div class="kbd-row"><span>Toggle Heatmaps</span><kbd>H</kbd></div>
+          <div class="kbd-row"><span>AI Trap Helper</span><kbd>T</kbd></div>
+          <div class="kbd-row"><span>Tesla Strategies</span><kbd>Shift+T</kbd></div>
+          <div class="kbd-row"><span>Toggle Ranges</span><kbd>G</kbd></div>
+          <div class="kbd-row"><span>Toggle Grid</span><kbd>O</kbd></div>
+          <div class="kbd-row"><span>Scout View</span><kbd>S</kbd></div>
+          <div class="kbd-row"><span>Symmetry / Arrow Lines</span><kbd>Shift+S</kbd></div>
+          <div class="kbd-row"><span>Spell Value Tool</span><kbd>P</kbd></div>
+          <div class="kbd-row"><span>Rotate Base 90°</span><kbd>Shift+R</kbd></div>
+          <div class="kbd-row"><span>Flip Base Horizontal</span><kbd>Shift+F</kbd></div>
+          <div class="kbd-row"><span>Fit Camera</span><kbd>F</kbd></div>
+          <div class="kbd-row"><span>Toggle Sprites</span><kbd>Shift+I</kbd></div>
+          <div class="kbd-row"><span>Lock Buildings</span><kbd>L</kbd></div>
+          <div class="kbd-row"><span>Switch Building Mode</span><kbd>M</kbd></div>
+          <div class="kbd-row"><span>Undo / Redo</span><kbd>⌘Z / ⇧⌘Z</kbd></div>
+          <div class="kbd-row"><span>Delete Selected</span><kbd>Del</kbd></div>
+          <div class="kbd-row"><span>Pan Camera</span><kbd>Right-drag / Space</kbd></div>
+          <div class="kbd-row"><span>Zoom</span><kbd>Scroll</kbd></div>
+          <div class="kbd-row"><span>Drop Picked Item</span><kbd>Esc</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBuild">
+    <div class="modal" style="max-width:680px">
+      <div class="modal-head">
+        <span>📱 Phone Connect &amp; Automation</span>
+        <button class="hm-chip" data-close="modalBuild">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+        <div id="phoneConnBox" style="padding:10px;border-radius:9px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span id="phoneStatusLine" style="font-size:12px;font-weight:600;color:var(--muted)">Checking ADB devices…</span>
+            <button class="hm-chip" id="btnPhoneRefresh">↻ Refresh</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.45">
+            USB: enable Developer options → USB debugging and accept the authorization prompt. Wi-Fi: on Android 11+, open Developer options → Wireless debugging → Pair device with pairing code, enter the pairing endpoint and 6-digit code below, then connect using the separate IP:port shown on the Wireless debugging screen.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="phonePairAddrInput" aria-label="Android ADB pairing address" placeholder="Pairing IP:PORT" style="flex:1;min-width:150px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px" />
+            <input id="phonePairCodeInput" aria-label="Android ADB pairing code" inputmode="numeric" maxlength="6" placeholder="6-digit code" style="width:110px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px" />
+            <button class="btn" id="btnPhonePair" style="padding:6px 10px;font-size:12px">Pair</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="phoneDeviceSelect" style="flex:1;min-width:190px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px"></select>
+            <input id="phoneAddrInput" placeholder="Wi-Fi IP:PORT (e.g. 192.168.0.100:46295)" style="flex:1;min-width:190px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px" />
+            <button class="btn" id="btnPhoneConnect" style="padding:6px 10px;font-size:12px">Connect</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)">
+            <span id="phoneTplInfo">Templates: —</span>
+            <div style="display:flex;gap:6px">
+              <button class="hm-chip" id="btnPhonePreview">👁 Preview on Phone</button>
+              <button class="hm-chip" id="btnPhoneClear" title="Tap Remove All -> Okay in CoC">🗑 Clear Board</button>
+            </div>
+          </div>
+        </div>
+        <img id="phonePreviewImg" alt="Preview overlay" style="display:none;width:100%;border-radius:8px;border:1px solid var(--border)" />
+        <div id="buildValidation" style="font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25)"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+          <input type="checkbox" id="buildResetChk" checked />
+          Fresh build (<code>--reset</code>, ignore previous <code>state.json</code>)
+        </label>
+        <div style="background:rgba(15,23,42,.7);border-radius:999px;height:10px;overflow:hidden;border:1px solid rgba(148,163,184,.2)">
+          <div id="buildProgBar" style="height:100%;width:0%;background:#38bdf8;transition:width .25s ease"></div>
+        </div>
+        <div id="buildStatusText" style="font-size:12.5px;color:var(--muted)">Ready. Keep CoC open in Village Edit Mode (landscape, zoomed all the way out, empty layout).</div>
+        <pre id="buildLogBox" style="margin:0;max-height:170px;overflow:auto;font-size:11px;line-height:1.4;background:#0b1220;color:#cbd5e1;padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.2);white-space:pre-wrap"></pre>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" id="btnBuildStop" disabled>■ Stop</button>
+          <button class="btn btn-primary" id="btnBuildStart">▶ Start Build</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="home-view" id="homeView" aria-label="Home">
+    <div class="home-inner">
+      <div class="home-hero">
+        <div class="home-badge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L21 7.75V16.25L12 21.5L3 16.25V7.75L12 2.5Z" stroke="#eef2ff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 6.8L17 9.75L12 12.7L7 9.75L12 6.8Z" fill="#f59e0b"/>
+            <path d="M7 11.75L11.2 14.2V18.3L7 15.85V11.75Z" fill="#eef2ff" fill-opacity="0.88"/>
+            <path d="M17 11.75L12.8 14.2V18.3L17 15.85V11.75Z" fill="#94a3b8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="home-title">base build</h1>
+          <p class="home-sub">Design, inspect heatmaps, import Goofy Goblins layouts, and build directly on your phone.</p>
+        </div>
+        <button class="btn home-continue" id="btnHomeContinue">← Back to Editor</button>
+      </div>
+
+      <div class="home-actions">
+        <button class="home-card home-card-primary" id="btnHomeNew">
+          <span class="home-card-icon">＋</span>
+          <span class="home-card-title">New Base</span>
+          <span class="home-card-desc">Start with a blank 44×44 layout grid.</span>
+        </button>
+
+        <button class="home-card" id="btnHomeLoad">
+          <span class="home-card-icon">📂</span>
+          <span class="home-card-title">Load Base</span>
+          <span class="home-card-desc">Open a saved layout, import JSON, or paste a Goofy Goblins link.</span>
+        </button>
+
+        <button class="home-card" id="btnHomeSample">
+          <span class="home-card-icon">🏰</span>
+          <span class="home-card-title">Sample Base (+204)</span>
+          <span class="home-card-desc">Load the TH19 500-item starter layout.</span>
+        </button>
+      </div>
+
+      <div class="home-section">
+        <div class="home-section-head">
+          <h2>Quick Load from Goofy Goblins</h2>
+        </div>
+        <div class="home-goofy-row">
+          <input id="homeGoofyInput" class="home-input" placeholder="Paste https://goofygoblins.gg/base/... or slug" />
+          <button class="btn btn-primary" id="btnHomeGoofy">Fetch Base</button>
+        </div>
+        <div id="homeGoofyStatus" class="home-status"></div>
+      </div>
+
+      <div class="home-section">
+        <div class="home-section-head">
+          <h2>Saved Bases</h2>
+          <span class="home-count" id="homeSavedCount">0 saved</span>
+        </div>
+        <div class="home-saved-grid" id="homeSavedGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="sample_base.js"></script>
+  <script src="buildings.js?v=7"></script>
+  <script src="sprites.js?v=10"></script>
+  <script src="layout_utils.js?v=1"></script>
+  <script src="app.js?v=84"></script>
+  <script src="scanner.js?v=9"></script>
+</body>
+</html>

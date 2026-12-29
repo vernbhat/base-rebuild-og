@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: base-build-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python render_api.py
+    healthCheckPath: /healthz
+    autoDeploy: false

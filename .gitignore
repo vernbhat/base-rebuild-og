@@ -1,0 +1,13 @@
+.venv/
+.venv-ml/
+__pycache__/
+*.pyc
+ref_sprites/
+templates_backup/
+ml_train/
+auto_templates_sheet.png
+mock_result.png
+preview_A.png
+test_drag.png
+test_scroll.png
+.DS_Store

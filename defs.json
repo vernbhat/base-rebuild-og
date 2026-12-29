@@ -1,0 +1,282 @@
+{
+ "air-bomb": {
+  "name": "Air Bomb",
+  "size": 1,
+  "category": "trap"
+ },
+ "air-defense": {
+  "name": "Air Defense",
+  "size": 3,
+  "category": "defense"
+ },
+ "air-sweeper": {
+  "name": "Air Sweeper",
+  "size": 2,
+  "category": "defense"
+ },
+ "archer-tower": {
+  "name": "Archer Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "army-camp": {
+  "name": "Army Camp",
+  "size": 4,
+  "category": "army"
+ },
+ "b-o-b-s-hut": {
+  "name": "B.O.B's Hut",
+  "size": 2,
+  "category": "misc"
+ },
+ "barracks": {
+  "name": "Barracks",
+  "size": 3,
+  "category": "army"
+ },
+ "blacksmith": {
+  "name": "Blacksmith",
+  "size": 3,
+  "category": "army"
+ },
+ "bomb": {
+  "name": "Bomb",
+  "size": 1,
+  "category": "trap"
+ },
+ "bomb-tower": {
+  "name": "Bomb Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "builder-s-hut": {
+  "name": "Builder's Hut",
+  "size": 2,
+  "category": "misc"
+ },
+ "cannon": {
+  "name": "Cannon",
+  "size": 3,
+  "category": "defense"
+ },
+ "clan-castle": {
+  "name": "Clan Castle",
+  "size": 3,
+  "category": "army"
+ },
+ "crafting-station": {
+  "name": "Crafting Station",
+  "size": 3,
+  "category": "defense"
+ },
+ "dark-barracks": {
+  "name": "Dark Barracks",
+  "size": 3,
+  "category": "army"
+ },
+ "dark-elixir-drill": {
+  "name": "Dark Elixir Drill",
+  "size": 3,
+  "category": "resource"
+ },
+ "dark-elixir-storage": {
+  "name": "Dark Elixir Storage",
+  "size": 3,
+  "category": "resource"
+ },
+ "dark-spell-factory": {
+  "name": "Dark Spell Factory",
+  "size": 3,
+  "category": "army"
+ },
+ "eagle-artillery": {
+  "name": "Eagle Artillery",
+  "size": 4,
+  "category": "defense"
+ },
+ "elixir-collector": {
+  "name": "Elixir Collector",
+  "size": 3,
+  "category": "resource"
+ },
+ "elixir-storage": {
+  "name": "Elixir Storage",
+  "size": 3,
+  "category": "resource"
+ },
+ "firecracker-tower": {
+  "name": "Firecracker Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "firespitter": {
+  "name": "Firespitter",
+  "size": 3,
+  "category": "defense"
+ },
+ "giant-bomb": {
+  "name": "Giant Bomb",
+  "size": 2,
+  "category": "trap"
+ },
+ "giga-bomb": {
+  "name": "Giga Bomb",
+  "size": 2,
+  "category": "trap"
+ },
+ "gold-mine": {
+  "name": "Gold Mine",
+  "size": 3,
+  "category": "resource"
+ },
+ "gold-storage": {
+  "name": "Gold Storage",
+  "size": 3,
+  "category": "resource"
+ },
+ "guardian-shrine": {
+  "name": "Guardian Shrine",
+  "size": 3,
+  "category": "army"
+ },
+ "helper-hut": {
+  "name": "Helper Hut",
+  "size": 3,
+  "category": "misc"
+ },
+ "hero-banner": {
+  "name": "Hero Banner",
+  "size": 2,
+  "category": "army"
+ },
+ "hero-hall": {
+  "name": "Hero Hall",
+  "size": 4,
+  "category": "army"
+ },
+ "hidden-tesla": {
+  "name": "Hidden Tesla",
+  "size": 2,
+  "category": "defense"
+ },
+ "inferno-tower": {
+  "name": "Inferno Tower",
+  "size": 2,
+  "category": "defense"
+ },
+ "laboratory": {
+  "name": "Laboratory",
+  "size": 3,
+  "category": "army"
+ },
+ "monolith": {
+  "name": "Monolith",
+  "size": 3,
+  "category": "defense"
+ },
+ "mortar": {
+  "name": "Mortar",
+  "size": 3,
+  "category": "defense"
+ },
+ "multi-archer-tower": {
+  "name": "Multi-Archer Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "multi-gear-tower": {
+  "name": "Multi-Gear Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "pet-house": {
+  "name": "Pet House",
+  "size": 3,
+  "category": "army"
+ },
+ "revenge-tower": {
+  "name": "Revenge Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "ricochet-cannon": {
+  "name": "Ricochet Cannon",
+  "size": 3,
+  "category": "defense"
+ },
+ "scattershot": {
+  "name": "Scattershot",
+  "size": 3,
+  "category": "defense"
+ },
+ "seeking-air-mine": {
+  "name": "Seeking Air Mine",
+  "size": 1,
+  "category": "trap"
+ },
+ "skeleton-trap": {
+  "name": "Skeleton Trap",
+  "size": 1,
+  "category": "trap"
+ },
+ "spell-factory": {
+  "name": "Spell Factory",
+  "size": 3,
+  "category": "army"
+ },
+ "spell-tower": {
+  "name": "Spell Tower",
+  "size": 2,
+  "category": "defense"
+ },
+ "spiky-tower": {
+  "name": "Spiky Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "spring-trap": {
+  "name": "Spring Trap",
+  "size": 1,
+  "category": "trap"
+ },
+ "squad-barracks": {
+  "name": "Squad Barracks",
+  "size": 3,
+  "category": "army"
+ },
+ "super-wizard-tower": {
+  "name": "Super Wizard Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "tornado-trap": {
+  "name": "Tornado Trap",
+  "size": 1,
+  "category": "trap"
+ },
+ "town-hall": {
+  "name": "Town Hall",
+  "size": 4,
+  "category": "townhall"
+ },
+ "wall": {
+  "name": "Wall",
+  "size": 1,
+  "category": "wall"
+ },
+ "wizard-tower": {
+  "name": "Wizard Tower",
+  "size": 3,
+  "category": "defense"
+ },
+ "workshop": {
+  "name": "Workshop",
+  "size": 4,
+  "category": "army"
+ },
+ "x-bow": {
+  "name": "X-Bow",
+  "size": 3,
+  "category": "defense"
+ }
+}
