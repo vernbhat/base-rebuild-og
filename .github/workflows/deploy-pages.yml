@@ -15,4 +15,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy web --project-name=base-build-web --branch=master --functions=functions
+          command: pages deploy web --project-name=base-build-web --branch=main --functions=functions
